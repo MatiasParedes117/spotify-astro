@@ -27,6 +27,9 @@ function routeUrl(link) {
   const [type, id] = clean.split("/");
   if (!id) return PAGE_ROUTES[type] || "/";
   if (["playlist", "album", "artist", "genre", "liked"].includes(type)) {
+    if (type !== "playlist" || !id.startsWith("pl-user-")) {
+      return `/${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
+    }
     return `/detalle?tipo=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`;
   }
   return "/";

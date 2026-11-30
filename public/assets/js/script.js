@@ -32,6 +32,19 @@ function getPage() {
   return document.body.dataset.page || "home";
 }
 
+function getPageForPath(pathname) {
+  if (Object.hasOwn(PAGE_BY_PATH, pathname)) return PAGE_BY_PATH[pathname];
+  return /^\/(playlist|album|artist|genre|liked)\/[^/]+\/?$/.test(pathname)
+    ? "detail"
+    : null;
+}
+
+function getDetailRoute(pathname) {
+  const match = pathname.match(/^\/(playlist|album|artist|genre|liked)\/([^/]+)\/?$/);
+  if (!match) return null;
+  return { type: decodeURIComponent(match[1]), id: decodeURIComponent(match[2]) };
+}
+
 function getParams() {
   return new URLSearchParams(location.search);
 }
@@ -79,8 +92,8 @@ function navigateTo(url, { replace = false } = {}) {
   }
 
   if (destination.origin !== location.origin) return false;
-  if (!Object.hasOwn(PAGE_BY_PATH, destination.pathname)) return false;
-  const page = PAGE_BY_PATH[destination.pathname];
+  const page = getPageForPath(destination.pathname);
+  if (!page) return false;
 
   if (page !== "login" && !isDemoAuthenticated()) {
     const next = `${destination.pathname}${destination.search}${destination.hash}`;
@@ -101,11 +114,11 @@ function navigateTo(url, { replace = false } = {}) {
 }
 
 function syncRouteFromLocation() {
-  if (!Object.hasOwn(PAGE_BY_PATH, location.pathname)) {
+  const page = getPageForPath(location.pathname);
+  if (!page) {
     location.reload();
     return;
   }
-  const page = PAGE_BY_PATH[location.pathname];
   if (page !== "login" && !isDemoAuthenticated()) {
     navigateTo(location.href, { replace: true });
     return;
@@ -172,8 +185,9 @@ function renderCurrentPage({ resetScroll = true } = {}) {
       title = "Acerca de — Spotify Clone";
       break;
     case "detail": {
-      const tipo = params.get("tipo") || "";
-      const id = params.get("id") || "";
+      const route = getDetailRoute(location.pathname);
+      const tipo = route?.type || params.get("tipo") || "";
+      const id = route?.id || params.get("id") || "";
       html = renderDetail(tipo, id);
       title = detailPageTitle(tipo, id);
       break;

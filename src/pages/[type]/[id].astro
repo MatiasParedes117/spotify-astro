@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATALOG_ROUTES } from '../../data/catalogRoutes';
+
+export function getStaticPaths() {
+  return CATALOG_ROUTES.map(({ type, id }) => ({
+    params: { type, id },
+    props: { type, id },
+  }));
+}
+
+const { type, id } = Astro.props;
+---
+
+<BaseLayout
+  page="detail"
+  title="Detalle — Spotify Clone"
+  description={`Explora ${type} ${id} en el catálogo musical interactivo.`}
+/>
