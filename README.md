@@ -14,7 +14,9 @@ El proyecto HTML original se conserva intacto en `../html/Spotify-dos/`.
 | `/biblioteca` | Biblioteca y playlists del usuario |
 | `/explorar` | Explorar géneros, moods y novedades |
 | `/acerca` | Acerca del proyecto y documentación |
-| `/detalle?tipo=&id=` | Detalle de álbum, artista, playlist o género |
+| `/artist/[id]`, `/album/[id]`, `/playlist/[id]`, `/genre/[id]` | Detalles generados desde el catálogo estructurado |
+| `/liked/liked` | Canciones favoritas |
+| `/detalle?tipo=&id=` | Compatibilidad para playlists creadas por el usuario |
 | `/premium` | Confirmación de compra de demostración (sin cobros) |
 | `/cuenta` | Perfil local, preferencias y biblioteca personal |
 
@@ -55,6 +57,7 @@ src/
   layouts/
     BaseLayout.astro   documento HTML, metadatos y shell del reproductor
   pages/
+    [type]/[id].astro  rutas Astro generadas para artistas, álbumes, playlists y géneros
     index.astro
     buscar.astro
     biblioteca.astro
@@ -75,17 +78,19 @@ astro.config.mjs
 ## Notas técnicas
 
 - `BaseLayout.astro` recibe `page`, `title` y `description`; el atributo `data-page` indica al controlador qué vista renderizar.
+- `src/data/catalogRoutes.ts` genera rutas dinámicas de detalle para el catálogo; artistas enlazan sus álbumes, los álbumes enlazan artistas, los géneros enlazan artistas/playlists y las playlists enlazan canciones/álbumes.
 - Los scripts de `public/assets/js/` se cargan como scripts clásicos en orden, porque comparten funciones globales. El cliente tipado `src/lib/musicApi.ts` se compila con Astro y se expone al reproductor desde `BaseLayout.astro`.
 - Tailwind se compila con `@tailwindcss/vite`. En `src/styles/global.css` se declara `source(none)` y se añaden únicamente `src/**/*.astro` y `public/assets/js/**/*.js` como fuentes, para no escanear los otros proyectos del directorio.
 - `style.css` se mantiene dentro de `@layer components` para que las utilidades de Tailwind puedan sobrescribirlo.
 - La búsqueda y las muestras de audio consultan la API pública de iTunes desde el navegador; no requiere credenciales. El catálogo local se conserva, y cada canción busca una muestra coincidente al reproducirse.
+- La búsqueda API muestra estados de carga, error, reintento y resultados vacíos; sus filtros y los detalles relacionados navegan entre las vistas del catálogo.
 - iTunes solo ofrece clips de vista previa, no canciones completas; la disponibilidad depende del catálogo regional. El reproductor enlaza a Apple Music cuando hay una coincidencia.
 - El estado de la interfaz del reproductor persiste en `localStorage` bajo la clave `sp2_playerState`; el audio no se reanuda automáticamente tras recargar la página.
 - Las playlists creadas por el usuario se guardan en `sp2_userPlaylists`.
 - El perfil editable, el plan y las preferencias también se guardan localmente. Desde Cuenta se pueden borrar todos los datos de esta aplicación almacenados en el navegador.
 - El inicio de sesión es solo demostrativo: cualquier contraseña válida en el formulario permite entrar; no se valida contra un servidor ni se guarda. La restricción de páginas se ejecuta en el navegador y no reemplaza autenticación real.
 - La compra de planes es una simulación local. No se solicitan datos de pago ni se realizan cobros.
-- Las rutas internas son limpias (`/buscar`, `/detalle?...`) y funcionan con el formato de build por carpetas de Astro.
+- Las rutas internas incluyen detalles limpios (`/artist/a-badbunny`, `/album/al-uvst`); Astro genera las páginas del catálogo para su despliegue estático.
 
 ## Créditos fotográficos
 
