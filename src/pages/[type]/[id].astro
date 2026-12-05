@@ -10,10 +10,19 @@ export function getStaticPaths() {
 }
 
 const { type, id } = Astro.props;
+
+const SECTION_LABELS: Record<string, string> = {
+  artist: 'Artista',
+  album: 'Álbum',
+  playlist: 'Playlist',
+  genre: 'Género',
+  liked: 'Favoritos',
+};
+const section = SECTION_LABELS[type] ?? 'Detalle';
 ---
 
 <BaseLayout
   page="detail"
-  title="Detalle — Spotify Clone"
-  description={`Explora ${type} ${id} en el catálogo musical interactivo.`}
+  title={`${section} — Spotify Clone`}
+  description={`${section} del catálogo musical interactivo — ${id}.`}
 />

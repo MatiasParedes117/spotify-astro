@@ -106,4 +106,4 @@ Se actualizaron tres retratos con imágenes de Wikimedia Commons, recortadas y o
 
 El proyecto no requiere servidor de aplicación: sirve las páginas y ejecuta sus funciones dinámicas en el navegador. Se puede publicar `dist/` en Netlify, Vercel, Cloudflare Pages, GitHub Pages o cualquier hosting web; los datos personales permanecen en el navegador y no se sincronizan entre dispositivos.
 
-> Si se publica en un subdirectorio (por ejemplo `usuario.github.io/Spotify-dos/`), hay que configurar `base` en `astro.config.mjs` y prefijar las rutas internas generadas por el JavaScript. La configuración actual asume despliegue en la raíz.
+> Si se publica en un subdirectorio (por ejemplo `usuario.github.io/spotify-astro/`), hay que configurar `base` en `astro.config.mjs` y prefijar las rutas internas generadas por el JavaScript. La configuración actual asume despliegue en la raíz.
